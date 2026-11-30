@@ -7,6 +7,11 @@ import { ArrowLink } from "@/components/ui";
 import { CATEGORIES, productHref, productsIn, type Category } from "@/data/products";
 
 /** The wordmark. The file is trimmed to the artwork, so the height set here is the height drawn. */
+/** The logo always lands on the top of the home page, even when the home page is already open. */
+export function toTop() {
+  requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "smooth" }));
+}
+
 export function Logo({ className = "h-[1.125rem] md:h-[1.3125rem]" }: { className?: string }) {
   return <img src="/logo-wordmark.png" alt="Orbtrix" className={`theme-invert ${className} w-auto`} />;
 }
@@ -103,7 +108,7 @@ export function Nav() {
         }`}
       >
         <div className={`${GRID} h-16 items-center md:h-[4.5rem]`}>
-          <Link href="/" aria-label="Orbtrix, home" className="relative z-10 col-span-6 flex items-center lg:col-span-3">
+          <Link href="/" onClick={() => { setOpen(false); setMenu(null); toTop(); }} aria-label="Orbtrix, home" className="relative z-10 col-span-6 flex items-center lg:col-span-3">
             <Logo />
           </Link>
 

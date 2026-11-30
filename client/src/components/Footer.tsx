@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { CONTACT, FOOTER, SOCIALS } from "@/data/site";
-import { Logo } from "@/components/Nav";
+import { Logo, toTop } from "@/components/Nav";
 import { ArrowLink } from "@/components/ui";
 
 /* Social icons, drawn in the text colour so they follow the theme. */
@@ -78,7 +78,9 @@ export function Footer() {
       <div className="wrap grid grid-cols-12 gap-x-8 gap-y-12 pb-12 pt-16 md:pt-20">
         <div className="col-span-12 lg:col-span-4">
           <div className="flex items-center gap-3">
-            <Logo />
+            <Link href="/" onClick={toTop} aria-label="Orbtrix, home" className="flex">
+              <Logo />
+            </Link>
             <IndianFlag className="h-[0.9rem] w-auto md:h-4" />
           </div>
           <p className="mt-6 max-w-xs text-sm leading-[1.75]">Intelligence for every satellite.</p>

@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-medium tracking-tight text-ink;
+    line-height: 1.12;
+  }
+
+  p {
+    @apply text-muted;
+  }
+
+  ::selection {
+    background: rgba(168, 85, 247, 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a855f7;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+@layer components {
+  /* Layout */
+  .wrap {
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-24 md:py-32;
+  }
+
+  /* Type. Sizes are kept small: nothing on the site is set above 48px. */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-muted;
+  }
+  .h-display {
+    @apply text-[2rem] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[2.5rem] lg:text-[3rem];
+  }
+  .h-section {
+    @apply text-[1.75rem] font-medium leading-[1.1] tracking-tight sm:text-[2.25rem] lg:text-[2.75rem];
+  }
+  .lead {
+    @apply text-[1rem] leading-[1.6] text-muted sm:text-[1.0625rem];
+  }
+  /* Kept for emphasis: white at rest. */
+  .text-gradient {
+    color: #fff;
+  }
+
+  /* A word that takes the brand colour under the cursor. */
+  .hw {
+    transition: color 200ms ease;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-[background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97];
+  }
+  .btn-primary {
+    @apply bg-white text-black;
+  }
+  .btn-primary {
+    @apply hover:bg-accent hover:text-white;
+  }
+  .btn-ghost {
+    @apply border border-line-strong text-white hover:border-accent hover:text-accent;
+  }
+
+  /* Surfaces. Cards carry a glow that follows the cursor (--mx/--my are set
+     by useCardGlow in Layout). The glow is the card's own background, and the
+     vars don't inherit, so a pointer move restyles only the card. */
+  .card {
+    @apply relative isolate overflow-hidden rounded-2xl border border-line bg-surface/70 p-7 sm:p-8;
+    background-image: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgb(168 85 247 / calc(0.14 * var(--glow))),
+      transparent 45%
+    );
+    transition: border-color 200ms ease, --glow 200ms ease;
+  }
+  .card svg.lucide {
+    transition: color 200ms ease;
+  }
+
+  /* Hover colour only with a real pointer; a tap on a phone would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .hw:hover { color: #a855f7; }
+    .card:hover { --glow: 1; @apply border-accent/40; }
+    .card:hover svg.lucide { color: #a855f7; }
+    .marquee:hover { animation-play-state: paused; }
+  }
+
+  /* Technical grid */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Monospaced uppercase label */
+  .label-mono {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-muted;
+  }
+
+  /* Marquee */
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
+  }
+
+  /* Hairline with the brand gradient fading at both ends */
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  }
+
+  /* Small index number, e.g. 01 */
+  .index {
+    @apply font-mono text-xs text-muted;
+  }
+
+  /* A light that travels along a hairline */
+  .beam {
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: beam 4s linear infinite;
+  }
+  @keyframes beam {
+    from { background-position: -40% 0; }
+    to { background-position: 140% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam { animation: none; background-position: 50% 0; }
+  }
+
+  /* Hairline section divider across the full width */
+  .hairline {
+    @apply border-t border-line;
+  }
+}
+
+/* Card glow vars. Not inherited, so a pointer move restyles only the card;
+   --glow is typed so it can fade. */
+@property --mx { syntax: "<length-percentage>"; inherits: false; initial-value: 50%; }
+@property --my { syntax: "<length-percentage>"; inherits: false; initial-value: 50%; }
+@property --glow { syntax: "<number>"; inherits: false; initial-value: 0; }

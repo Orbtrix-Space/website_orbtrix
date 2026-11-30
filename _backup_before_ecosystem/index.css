@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Dark theme by default. html.light swaps every colour. Values are "r g b". */
+  :root {
+    --c-bg: 0 0 0;
+    --c-surface: 10 10 10;
+    --c-raised: 20 20 20;
+    --c-ink: 255 255 255;
+    --c-muted: 163 163 163;
+    --c-faint: 107 107 107;
+    --c-white: 255 255 255;
+    --c-black: 0 0 0;
+    color-scheme: dark;
+  }
+  html.light {
+    --c-bg: 255 255 255;
+    --c-surface: 246 246 246;
+    --c-raised: 241 241 241;
+    --c-ink: 0 0 0;
+    --c-muted: 82 82 82;
+    --c-faint: 128 128 128;
+    --c-white: 0 0 0;
+    --c-black: 255 255 255;
+    color-scheme: light;
+  }
+  /* White artwork (the wordmark, line drawings) turns black in the light theme. */
+  html.light .theme-invert { filter: invert(1); }
+  /* Partner logos are drawn white with brightness-0 invert; in light they stay black. */
+  html.light .invert { --tw-invert: invert(0); }
+  html.light iframe { filter: grayscale(1) !important; opacity: 1 !important; }
+  body { transition: background-color 200ms ease, color 200ms ease; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* On a large monitor the whole site grows with the screen: every size is in rem, so a larger
+     root size scales type, spacing and the content width together. 16px up to 1780px wide,
+     then 0.9% of the width, up to 22px. */
+  @media (min-width: 1780px) {
+    html { font-size: clamp(16px, 0.9vw, 22px); }
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-medium tracking-tight text-ink;
+    line-height: 1.12;
+  }
+
+  p {
+    @apply text-muted;
+  }
+
+  ::selection {
+    background: rgb(var(--c-ink) / 0.2);
+    color: rgb(var(--c-ink));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ink));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+@layer components {
+  /* Layout */
+  /* The content column: 76rem on a laptop, 90rem from 1536px, so wide screens use their width. */
+  .wrap {
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8 2xl:max-w-[90rem] 2xl:px-10;
+  }
+  .section {
+    @apply py-24 md:py-32;
+  }
+
+  /* Type. Sizes are kept small: nothing on the site is set above 48px. */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-muted;
+  }
+  .h-display {
+    @apply text-[2rem] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[2.5rem] lg:text-[3rem];
+  }
+  .h-section {
+    @apply text-[1.75rem] font-medium leading-[1.1] tracking-tight sm:text-[2.25rem] lg:text-[2.75rem];
+  }
+  .lead {
+    @apply text-[1rem] leading-[1.6] text-muted sm:text-[1.0625rem];
+  }
+  /* Kept for emphasis: ink at rest. */
+  .text-gradient {
+    color: rgb(var(--c-ink));
+  }
+
+  .hw {
+    transition: opacity 200ms ease;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-[background-color,color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97];
+  }
+  .btn-primary {
+    @apply bg-white text-black;
+  }
+  .btn-primary {
+    @apply hover:bg-white/80;
+  }
+  .btn-ghost {
+    @apply border border-line-strong text-white hover:border-white;
+  }
+
+  /* Surfaces. Cards carry a glow that follows the cursor (--mx/--my are set
+     by useCardGlow in Layout). The glow is the card's own background, and the
+     vars don't inherit, so a pointer move restyles only the card. */
+  .card {
+    @apply relative isolate overflow-hidden rounded-2xl border border-line bg-surface/70 p-7 sm:p-8;
+    background-image: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgb(var(--c-ink) / calc(0.05 * var(--glow))),
+      transparent 45%
+    );
+    transition: border-color 200ms ease, --glow 200ms ease;
+  }
+  .card svg.lucide {
+    transition: color 200ms ease;
+  }
+
+  /* Hover colour only with a real pointer; a tap on a phone would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .hw:hover { opacity: 0.6; }
+    .card:hover { --glow: 1; @apply border-line-strong; }
+    .marquee:hover { animation-play-state: paused; }
+  }
+
+  /* Technical grid */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--c-ink) / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-ink) / 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Monospaced uppercase label */
+  .label-mono {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-muted;
+  }
+
+  /* Marquee */
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
+  }
+
+  /* Hairline with the brand gradient fading at both ends */
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--c-ink) / 0.35), transparent);
+  }
+
+  /* Small index number, e.g. 01 */
+  .index {
+    @apply font-mono text-xs text-muted;
+  }
+
+  /* A light that travels along a hairline */
+  .beam {
+    background: linear-gradient(90deg, transparent, rgb(var(--c-ink)), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: beam 4s linear infinite;
+  }
+  @keyframes beam {
+    from { background-position: -40% 0; }
+    to { background-position: 140% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam { animation: none; background-position: 50% 0; }
+  }
+
+  /* Hairline section divider across the full width */
+  .hairline {
+    @apply border-t border-line;
+  }
+}
+
+/* Card glow vars. Not inherited, so a pointer move restyles only the card;
+   --glow is typed so it can fade. */
+@property --mx { syntax: "<length-percentage>"; inherits: false; initial-value: 50%; }
+@property --my { syntax: "<length-percentage>"; inherits: false; initial-value: 50%; }
+@property --glow { syntax: "<number>"; inherits: false; initial-value: 0; }

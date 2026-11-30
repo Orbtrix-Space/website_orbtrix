@@ -1,15 +1,14 @@
 import { useEffect } from "react";
-
-const BASE_TITLE = "Orbtrix Space";
+import { HOME_TITLE, SITE_TITLE } from "@/config";
 
 /**
  * Sets <title> and the meta description for a page, restoring both on unmount.
- * Replaces the ad-hoc DOM juggling the old Rigel OS page carried.
+ * An empty title means the homepage, which carries the full brand title.
  */
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = title ? `${title} — ${BASE_TITLE}` : BASE_TITLE;
+    document.title = title ? `${title} | ${SITE_TITLE}` : HOME_TITLE;
 
     let tag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const existed = !!tag;

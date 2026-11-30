@@ -1,93 +1,71 @@
-import { Switch, Route, Redirect, useLocation } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Redirect, Route, Switch } from "wouter";
+import { MotionConfig } from "motion/react";
 import { Layout } from "@/components/Layout";
-import { ScrollToTop } from "@/components/ScrollToTop";
-import { PageTransition } from "@/components/PageTransition";
-import { BootScreen } from "@/components/BootScreen";
 
 import Home from "@/pages/Home";
-import Disha from "@/pages/Disha";
-import Solutions from "@/pages/Solutions";
-import Netra from "@/pages/solutions/Netra";
-import Nexus from "@/pages/solutions/Nexus";
-import OnboardOptical from "@/pages/solutions/OnboardOptical";
+import ProjectE from "@/pages/ProjectE";
+import Products from "@/pages/Products";
+import Product from "@/pages/Product";
+import Mission1 from "@/pages/Mission1";
+import Roadmap from "@/pages/Roadmap";
 import Team from "@/pages/Team";
-import News from "@/pages/News";
-import NewsPost from "@/pages/NewsPost";
+import Careers from "@/pages/Careers";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
+import News from "@/pages/News";
+import NewsPost from "@/pages/NewsPost";
 import Policy from "@/pages/Policy";
 import NotFound from "@/pages/not-found";
 
-function Router() {
-  const [location] = useLocation();
+/** Old URLs, sent to the closest current page. */
+const REDIRECTS: [string, string][] = [
+  ["/product", "/products"],
+  ["/disha", "/products/disha"],
+  ["/lokah", "/products/disha"],
+  ["/solutions", "/products"],
+  ["/solutions/netra", "/products/netra"],
+  ["/solutions/nexus", "/products/nexus"],
+  ["/solutions/onboard-optical", "/project-e"],
+  ["/solutions/optical", "/project-e"],
+  ["/netra", "/products/netra"],
+  ["/nexus", "/products/nexus"],
+  ["/neeli", "/products/neeli"],
+  ["/products/rigel-os", "/project-e"],
+  ["/rigel-os", "/project-e"],
+  ["/mission", "/mission-1"],
+  ["/mission1", "/mission-1"],
+  ["/project_e", "/project-e"],
+  ["/projecte", "/project-e"],
+  ["/people", "/team"],
+];
 
+export default function App() {
   return (
-    <Layout>
-      <ScrollToTop />
-      {/* Keyed on the route so PageTransition replays its enter animation. */}
-      <PageTransition key={location}>
-        <Switch location={location}>
+    <MotionConfig reducedMotion="user">
+      <Layout>
+        <Switch>
           <Route path="/" component={Home} />
-          <Route path="/disha" component={Disha} />
-          {/* Solutions: an index, and one page per capability. Listed before
-              the index route for readability — wouter matches these paths
-              exactly, so /solutions never swallows /solutions/netra. */}
-          <Route path="/solutions/netra" component={Netra} />
-          <Route path="/solutions/nexus" component={Nexus} />
-          <Route path="/solutions/onboard-optical" component={OnboardOptical} />
-          <Route path="/solutions" component={Solutions} />
+          <Route path="/project-e" component={ProjectE} />
+          <Route path="/products" component={Products} />
+          <Route path="/products/:slug" component={Product} />
+          <Route path="/mission-1" component={Mission1} />
+          <Route path="/roadmap" component={Roadmap} />
           <Route path="/team" component={Team} />
-          <Route path="/news" component={News} />
-          <Route path="/news/:slug" component={NewsPost} />
+          <Route path="/careers" component={Careers} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
+          <Route path="/news" component={News} />
+          <Route path="/news/:slug" component={NewsPost} />
           <Route path="/legal">{() => <Policy kind="legal" />}</Route>
           <Route path="/privacy">{() => <Policy kind="privacy" />}</Route>
-
-          {/* ---- Legacy redirects ----
-              The single /product page split into the platform page and
-              /solutions (onboard + ground); the platform page was briefly
-              /lokah, and is now /disha. Old links land on the closest home
-              rather than 404-ing. */}
-          <Route path="/product">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/products">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/products/disha">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/lokah">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/products/rigel-os">{() => <Redirect to="/solutions#rigel-os" replace />}</Route>
-          <Route path="/rigel-os">{() => <Redirect to="/solutions#rigel-os" replace />}</Route>
-          {/* Nexus, Netra and optical processing were sections on /solutions
-              before each became its own page. */}
-          <Route path="/netra">{() => <Redirect to="/solutions/netra" replace />}</Route>
-          <Route path="/nexus">{() => <Redirect to="/solutions/nexus" replace />}</Route>
-          <Route path="/solutions/optical">{() => <Redirect to="/solutions/onboard-optical" replace />}</Route>
-          {/* Mission #1 was removed from the site. These three URLs were live,
-              so they redirect rather than 404 — /disha is where the autonomy
-              argument now lives. */}
-          <Route path="/mission-1">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/mission">{() => <Redirect to="/disha" replace />}</Route>
-          <Route path="/mission1">{() => <Redirect to="/disha" replace />}</Route>
-
+          {REDIRECTS.map(([from, to]) => (
+            <Route key={from} path={from}>
+              {() => <Redirect to={to} replace />}
+            </Route>
+          ))}
           <Route component={NotFound} />
         </Switch>
-      </PageTransition>
-    </Layout>
+      </Layout>
+    </MotionConfig>
   );
 }
-
-function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <BootScreen />
-        <Router />
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
-}
-
-export default App;

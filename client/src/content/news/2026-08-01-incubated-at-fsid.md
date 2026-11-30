@@ -1,7 +1,7 @@
 ---
 title: "Orbtrix is incubated at FSID, IISc"
 date: "2026-08-01"
-summary: "The company is based at the Innovation Centre on the IISc campus in Bengaluru, incubated at the Foundation for Science Innovation and Development."
+summary: "Orbtrix works from the IISc Innovation Centre, incubated at FSID."
 ---
 
 Orbtrix is incubated at the **Foundation for Science Innovation and Development (formerly
@@ -9,8 +9,8 @@ SID)** at the Indian Institute of Science, and works out of the Innovation Centr
 IISc campus in Bengaluru.
 
 For a company building autonomy software for spacecraft, proximity to that particular
-research environment is the practical kind of useful: the problems we work on — intelligent
-systems, cyber-physical systems, decision-making under constraint — are problems the campus
+research environment is the practical kind of useful: the problems we work on, such as intelligent
+systems, cyber-physical systems and decision-making under constraint, are problems the campus
 has been working on for a long time.
 
 ## Where to find us

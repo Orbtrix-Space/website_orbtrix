@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Orbtrix Space | Every orbit. Every planet. Absolute autonomy.</title>
+    <meta
+      name="description"
+      content="Orbtrix builds connected intelligence for space. Our AI runs on a constellation of relay and compute satellites so any satellite can make decisions in orbit."
+    />
+    <meta property="og:title" content="Orbtrix Space | Every orbit. Every planet. Absolute autonomy." />
+    <meta
+      property="og:description"
+      content="Orbtrix builds connected intelligence for space. Our AI runs on a constellation of relay and compute satellites so any satellite can make decisions in orbit."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://orbtrix.space/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script>
+      /* Apply the saved theme before the first paint. Dark unless light was chosen. */
+      try {
+        if (localStorage.getItem("orbtrix-theme") === "light") {
+          document.documentElement.classList.add("light");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#ffffff");
+        }
+      } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@300;400;500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

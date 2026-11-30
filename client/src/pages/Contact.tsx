@@ -1,192 +1,109 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Mail, MapPin, ArrowRight } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
-import { Notation } from "@/components/tech/TechParts";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { PageHero, Reveal } from "@/components/ui";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { CONTACT } from "@/data/site";
 
-const ContactFormSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Enter a valid email"),
-  message: z.string().min(1, "Message is required"),
-});
-
-type ContactFormValues = z.infer<typeof ContactFormSchema>;
-
-const fieldClass =
-  "w-full rounded-sm border bg-transparent px-4 py-3 text-[13px] text-ink placeholder:text-ink-muted/60 transition-colors duration-300 focus:outline-none";
+const field =
+  "w-full rounded-xl border border-line-strong bg-bg px-4 py-3 text-sm text-ink placeholder:text-faint transition focus:border-white focus:outline-none";
 
 export default function Contact() {
-  usePageMeta("Contact", "Talk to the Orbtrix team about the platform, missions, or collaboration.");
+  usePageMeta("Contact", "Talk to the Orbtrix team about Project E, DISHA, or working together.");
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<ContactFormValues>({
-    resolver: zodResolver(ContactFormSchema),
-    defaultValues: { name: "", email: "", message: "" },
-  });
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [error, setError] = useState("");
 
-  // Deep links like /contact?message=... prefill the box. Preserved behaviour.
+  // /contact?message=... prefills the message box.
   useEffect(() => {
     const msg = new URLSearchParams(window.location.search).get("message");
-    if (msg) setValue("message", msg);
-  }, [setValue]);
+    if (msg) setForm((f) => ({ ...f, message: msg }));
+  }, []);
 
-  const onSubmit = (data: ContactFormValues) => {
-    const subject = encodeURIComponent(`Website contact. ${data.name}`);
-    const body = encodeURIComponent(
-      `Name: ${data.name}\nEmail: ${data.email}\n\nMessage:\n${data.message}`,
-    );
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.message.trim() || !/^\S+@\S+\.\S+$/.test(form.email)) {
+      setError("Please add your name, a valid email and a message.");
+      return;
+    }
+    setError("");
+    const subject = encodeURIComponent(`Website contact. ${form.name}`);
+    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
     window.location.href = `mailto:${CONTACT.email}?subject=${subject}&body=${body}`;
   };
 
   return (
     <>
-      <section className="relative overflow-hidden">
+      <PageHero eyebrow="Contact" title="Talk to us." lead="Want your satellite to decide in orbit? Want to try DISHA? Write to us." />
 
-        <div className="container-page page-head relative z-10">
-          <Reveal>
-            <Notation ident="CONTACT" cmd="orbtrix.reach()" />
-          </Reveal>
-          <Reveal delay={60}>
-            <h1 className="mt-7 max-w-3xl text-balance text-[clamp(1.95rem,4.8vw,3.5rem)] leading-[1.08]">
-              Get in touch
-            </h1>
-          </Reveal>
-          <Reveal delay={120}>
-            <p className="mt-8 max-w-2xl text-pretty text-lg leading-relaxed md:text-xl">
-              For the platform, missions, or collaboration opportunities — we would like to
-              hear from you.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="container-page pb-24">
-        <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
-          {/* ---- Details ---- */}
-          <Reveal>
-            <div className="flex flex-col gap-10">
-              <div className="flex items-start gap-4">
-                <Mail className="mt-1 h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
-                <div>
-                  <h2 className="text-lg">Email</h2>
-                  <a
-                    href={`mailto:${CONTACT.email}`}
-                    className="mt-1 inline-block text-ink-muted transition-colors hover:text-ink"
-                  >
-                    {CONTACT.email}
-                  </a>
-                </div>
+      <section className="section pt-0">
+        <div className="wrap grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal className="flex flex-col gap-8">
+            <div className="flex gap-4">
+              <Mail className="mt-1 h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+              <div>
+                <h2 className="text-base font-medium">Email</h2>
+                <a href={`mailto:${CONTACT.email}`} className="mt-1 inline-block text-muted hover:opacity-60">
+                  {CONTACT.email}
+                </a>
               </div>
-
-              <div className="flex items-start gap-4">
-                <MapPin className="mt-1 h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
-                <div>
-                  <h2 className="text-lg">Office</h2>
-                  <address className="mt-1 not-italic leading-relaxed text-ink-muted">
-                    {CONTACT.addressLines.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))}
-                  </address>
-                </div>
+            </div>
+            <div className="flex gap-4">
+              <MapPin className="mt-1 h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+              <div>
+                <h2 className="text-base font-medium">Office</h2>
+                <address className="mt-1 not-italic leading-relaxed text-muted">
+                  <span className="block text-ink">{CONTACT.company}</span>
+                  {CONTACT.address.map((l) => (
+                    <span key={l} className="block">
+                      {l}
+                    </span>
+                  ))}
+                </address>
               </div>
-
-              <div className="overflow-hidden rounded-lg border" style={{ borderColor: "var(--border)" }}>
-                <iframe
-                  title="Orbtrix Space office location"
-                  src={CONTACT.mapsEmbedUrl}
-                  className="h-64 w-full grayscale transition-all duration-700 ease-brand hover:grayscale-0"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-line">
+              <iframe
+                title="Orbtrix office location"
+                src={CONTACT.mapsEmbedUrl}
+                className="h-64 w-full opacity-80 grayscale invert-[0.9] hue-rotate-180"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
           </Reveal>
 
-          {/* ---- Form ---- */}
-          <Reveal delay={120}>
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="card p-8 md:p-10">
-              <h2 className="text-2xl">Send a message</h2>
-              <p className="mt-2 text-[13px]">This opens your email client with the message ready.</p>
-
-              <div className="mt-8 flex flex-col gap-6">
-                <div>
-                  <label htmlFor="name" className="mb-2 block text-sm text-ink">
-                    Name
-                  </label>
-                  <input
-                    id="name"
-                    className={fieldClass}
-                    style={{ borderColor: errors.name ? "#f87171" : "var(--border-strong)" }}
-                    placeholder="Your name"
-                    aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? "name-error" : undefined}
-                    {...register("name")}
-                  />
-                  {errors.name && (
-                    <p id="name-error" className="mt-2 text-sm" style={{ color: "#f87171" }}>
-                      {errors.name.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="mb-2 block text-sm text-ink">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    className={fieldClass}
-                    style={{ borderColor: errors.email ? "#f87171" : "var(--border-strong)" }}
-                    placeholder="your@email.com"
-                    aria-invalid={!!errors.email}
-                    aria-describedby={errors.email ? "email-error" : undefined}
-                    {...register("email")}
-                  />
-                  {errors.email && (
-                    <p id="email-error" className="mt-2 text-sm" style={{ color: "#f87171" }}>
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="mb-2 block text-sm text-ink">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    className={`${fieldClass} resize-y`}
-                    style={{ borderColor: errors.message ? "#f87171" : "var(--border-strong)" }}
-                    placeholder="What would you like to discuss?"
-                    aria-invalid={!!errors.message}
-                    aria-describedby={errors.message ? "message-error" : undefined}
-                    {...register("message")}
-                  />
-                  {errors.message && (
-                    <p id="message-error" className="mt-2 text-sm" style={{ color: "#f87171" }}>
-                      {errors.message.message}
-                    </p>
-                  )}
-                </div>
-
-                <button type="submit" className="cta cta-primary w-full">
-                  Send message
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+          <Reveal delay={0.1}>
+            <form onSubmit={submit} noValidate className="card flex flex-col gap-5">
+              <h2 className="text-xl">Send a message</h2>
+              <p className="-mt-3 text-sm">This opens your email app with the message ready.</p>
+              <label className="flex flex-col gap-2 text-sm text-ink">
+                Name
+                <input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm text-ink">
+                Email
+                <input type="email" className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm text-ink">
+                Message
+                <textarea rows={5} className={`${field} resize-y`} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="What would you like to discuss?" />
+              </label>
+              {error && (
+                <p role="alert" className="text-sm text-red-400">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="group mt-2 inline-flex items-center gap-2 self-start text-[1.0625rem] font-bold text-ink transition hover:opacity-60"
+              >
+                Send message
+                <ArrowUpRight
+                  className="h-[1.1em] w-[1.1em] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
             </form>
           </Reveal>
         </div>

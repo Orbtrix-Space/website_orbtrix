@@ -1,4 +1,5 @@
 ---
+hidden: "true"
 title: "The DISHA Early Adopter Programme is open"
 date: "2026-02-10"
 summary: "Mission teams can now bring a single operational workflow onto DISHA at minimal early-stage cost, and expand from there."
@@ -26,7 +27,7 @@ collaboration during deployment, and validation against real operational conditi
 ## Who it is for
 
 Mission providers, spacecraft manufacturers, satellite operators, payload companies and
-system integrators — teams flying today who want to reduce operational workload before
+system integrators. Teams flying today who want to reduce operational workload before
 they scale, not after.
 
 Start small. Validate the value. Expand when ready.

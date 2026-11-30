@@ -1,51 +1,33 @@
-import { Link, useRoute } from "wouter";
+import { Link, useParams } from "wouter";
 import { ArrowLeft } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
 import { usePageMeta } from "@/lib/usePageMeta";
-import { getPost, formatDate, renderMarkdown } from "@/lib/news";
+import { formatDate, getPost, renderMarkdown } from "@/lib/news";
 import NotFound from "@/pages/not-found";
+import { HoverWords } from "@/components/fx";
 
 export default function NewsPost() {
-  const [, params] = useRoute("/news/:slug");
-  const post = params ? getPost(params.slug) : undefined;
-
+  const { slug = "" } = useParams<{ slug: string }>();
+  const post = getPost(slug);
   usePageMeta(post?.title ?? "News", post?.summary);
 
   if (!post) return <NotFound />;
 
   return (
-    <article className="container-page page-head pb-24">
-      <div className="max-w-2xl">
-        <Reveal>
-          <Link
-            href="/news"
-            className="group inline-flex items-center gap-2 text-[13px] text-ink-muted transition-colors hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 ease-brand group-hover:-translate-x-1" />
-            All news
-          </Link>
-        </Reveal>
-
-        <Reveal delay={60}>
-          <time dateTime={post.date} className="mt-12 block text-sm text-ink-muted">
-            {formatDate(post.date)}
-          </time>
-          <h1 className="mt-4 text-balance text-[clamp(1.75rem,3.9vw,2.85rem)] leading-[1.1]">
-            {post.title}
-          </h1>
-        </Reveal>
-
-        <Reveal delay={120}>
-          {/*
-            Body is authored by us in client/src/content/news and escaped in
-            renderMarkdown() before any formatting is applied, so no untrusted
-            HTML can reach this sink.
-          */}
-          <div
-            className="post-body mt-12"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body) }}
-          />
-        </Reveal>
+    <article className="pb-24 pt-36 md:pt-44">
+      <div className="wrap max-w-3xl">
+        <Link href="/news" className="inline-flex items-center gap-2 text-sm text-muted hover:opacity-60">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Newsroom
+        </Link>
+        <time dateTime={post.date} className="mt-10 block text-sm text-white">
+          {formatDate(post.date)}
+        </time>
+        <h1 className="mt-4 text-balance text-3xl font-medium leading-tight sm:text-4xl">
+          <HoverWords text={post.title} />
+        </h1>
+        <div
+          className="prose prose-invert mt-10 max-w-none prose-headings:font-semibold prose-a:text-white hover:prose-a:opacity-60 prose-p:text-muted prose-li:text-muted"
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body) }}
+        />
       </div>
     </article>
   );

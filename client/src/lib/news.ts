@@ -13,7 +13,19 @@ export interface NewsPost {
   summary: string;
   /** Markdown body, already stripped of frontmatter. */
   body: string;
+  /** Which Newsroom section it sits in. Set with `type:` in the frontmatter. Default "blog". */
+  type: NewsType;
+  /** A short label on the card, e.g. "Feature". Optional. */
+  tag?: string;
+  /** For media: the publication, e.g. "The New Indian Express". */
+  source?: string;
+  /** For media and whitepapers: the article or the PDF. The card opens it in a new tab. */
+  url?: string;
+  /** Cover image under public/, e.g. "/news/inc42.jpg". Optional. */
+  image?: string;
 }
+
+export type NewsType = "blog" | "media" | "whitepaper";
 
 const files = import.meta.glob<string>("../content/news/*.md", {
   query: "?raw",
@@ -37,7 +49,9 @@ function parseFrontmatter(raw: string): { meta: Record<string, string>; body: st
   return { meta, body: raw.slice(match[0].length) };
 }
 
+/* A post with `hidden: true` in its frontmatter stays in the folder but is not shown anywhere. */
 export const NEWS_POSTS: NewsPost[] = Object.entries(files)
+  .filter(([, raw]) => parseFrontmatter(raw).meta.hidden !== "true")
   .map(([path, raw]) => {
     const { meta, body } = parseFrontmatter(raw);
     const slug = path.split("/").pop()!.replace(/\.md$/, "");
@@ -47,6 +61,11 @@ export const NEWS_POSTS: NewsPost[] = Object.entries(files)
       date: meta.date ?? "",
       summary: meta.summary ?? "",
       body: body.trim(),
+      type: (["blog", "media", "whitepaper"].includes(meta.type) ? meta.type : "blog") as NewsType,
+      tag: meta.tag || undefined,
+      source: meta.source || undefined,
+      url: meta.url || undefined,
+      image: meta.image || undefined,
     };
   })
   // Newest first.

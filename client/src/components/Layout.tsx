@@ -2,7 +2,6 @@ import { useEffect, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** Scroll to the top on route change, or to the #hash target if there is one. */
 function useScrollOnRoute() {
@@ -46,7 +45,6 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
-      <ThemeToggle />
     </div>
   );
 }

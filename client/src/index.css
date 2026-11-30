@@ -10,20 +10,9 @@
 @font-face { font-family: "Lato"; src: url("/fonts/Lato-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 @layer base {
-  /* Dark theme by default. html.light swaps every colour. Values are "r g b". */
+  /* One theme: white ground, matte black (#1C1C1C) for text and particle shapes, amethyst
+     (#9966CC) for hovers. Values are "r g b". */
   :root {
-    --c-bg: 0 0 0;
-    --c-surface: 10 10 10;
-    --c-raised: 20 20 20;
-    --c-ink: 255 255 255;
-    --c-muted: 163 163 163;
-    --c-faint: 107 107 107;
-    --c-white: 255 255 255;
-    --c-black: 0 0 0;
-  }
-
-  /* Light theme: white ground, matte black (#1C1C1C) for text and particle shapes. */
-  html.light {
     --c-bg: 255 255 255;
     --c-surface: 246 246 246;
     --c-raised: 241 241 241;
@@ -32,16 +21,17 @@
     --c-faint: 128 128 128;
     --c-white: 28 28 28;
     --c-black: 255 255 255;
+    color-scheme: light;
   }
 
-  /* White artwork (the wordmark, line drawings) turns matte black in the light theme. */
-  html.light .theme-invert { filter: invert(0.89); }
-  /* Images that were inverted for the dark theme show as they are in the light one. */
-  html.light .invert { --tw-invert: invert(0); }
-  html.light iframe { filter: grayscale(1) !important; opacity: 1 !important; }
+  /* White artwork (the wordmark, line drawings) is drawn matte black. */
+  .theme-invert { filter: invert(0.89); }
+  /* Images that were inverted for a dark page show as they are. */
+  .invert { --tw-invert: invert(0); }
+  iframe { filter: grayscale(1) !important; opacity: 1 !important; }
 
-  .logo-mono { filter: brightness(0) invert(1); opacity: 0.75; transition: filter 200ms ease, opacity 200ms ease; }
-  html.light .logo-mono { filter: none; opacity: 1; }
+  /* Partner logos show in their own colours. */
+  .logo-mono { filter: none; opacity: 1; }
   /* Paragraph text is justified, with hyphenation so the word spacing stays even. Centred
      text keeps its centring. */
   :where(p, dd, address):not(.text-center, .text-center *) {
